@@ -8,6 +8,26 @@
   <style>
     .content{font-size:14px;line-height:1.85;color:rgba(234,240,255,.88)}
     .content p{margin:0 0 12px}
+
+    /* feedback */
+    .qaTitle{font-size:13px;font-weight:950;color:rgba(234,240,255,.92)}
+    .qaRow{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+    .miniBtn{width:100%;border-radius:999px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.04);
+      color:rgba(234,240,255,.90);padding:12px 14px;font-weight:950;font-size:14px;cursor:pointer}
+    .miniBtnPrimary{border:none;background:linear-gradient(90deg,var(--brand1),var(--brand2));
+      box-shadow:0 16px 36px rgba(59,130,246,.20), 0 16px 36px rgba(139,92,246,.18)}
+    .fbBox{margin-top:10px}
+    .fbBox textarea{border-radius:16px}
+    .fbBox .btn{margin-top:10px}
+    .hidden{display:none!important}
+
+    /* toast */
+    .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);
+      background:rgba(18,23,54,.96);border:1px solid rgba(255,255,255,.12);border-radius:999px;
+      padding:10px 14px;color:rgba(234,240,255,.92);font-size:13px;box-shadow:0 22px 60px rgba(0,0,0,.55);
+      max-width: calc(100% - 28px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+      opacity:0;pointer-events:none;transition:opacity .18s ease, transform .18s ease}
+    .toast.on{opacity:1;transform:translateX(-50%) translateY(-6px)}
   </style>
 </head>
 <body>
@@ -36,9 +56,27 @@
         <span class="hint" id="tag">—</span>
       </div>
       <div class="content" id="content"></div>
+
+      <div class="divider"></div>
+
+      <div>
+        <div class="qaTitle">测算准确吗？</div>
+        <div class="qaRow">
+          <button class="miniBtn miniBtnPrimary" id="btnAccurate" type="button">准确</button>
+          <button class="miniBtn" id="btnInaccurate" type="button">不准确</button>
+        </div>
+
+        <div class="fbBox hidden" id="fbBox">
+          <div style="margin-top:10px;font-size:12px;color:rgba(234,240,255,.62)">反馈内容将用于即时矫正本页解析</div>
+          <textarea id="fbInput" placeholder="请描述你觉得不准确的部分（例如：时间点/事件类型/领域侧重），我们会根据反馈即时矫正。"></textarea>
+          <button class="btn" id="btnFix" type="button">即时矫正测算</button>
+        </div>
+      </div>
     </div>
 
   </div>
+
+  <div class="toast" id="toast">提示</div>
 
 <script>
   const q = new URLSearchParams(location.search);
@@ -54,10 +92,59 @@
     health: '身心状态的关键在“规律修复”。容易出现睡眠不足、久坐带来的疲劳堆积，情绪也更容易被小事点燃。建议把作息和运动当成主任务：每天固定睡眠窗口、每周至少三次轻运动（快走/拉伸/力量入门），并减少高糖高油的刺激性饮食。工作上用番茄钟或分段休息避免过度消耗；心理上多做“写下来”的情绪整理，会明显降低内耗。状态回升后，整体运势也会更稳定。'
   };
 
+  const FIXED = {
+    overview: '已根据你的反馈对“命运综述”进行即时矫正：你更偏向“阶段性跃迁”而不是均匀上行。前期的阻力主要来自节奏与选择分散，真正的转折点在于聚焦到可积累的主线（技能/作品/关系网络）并持续输出。当你把目标从“多线尝试”切换为“单点打穿”，好运会更容易显现。短期建议：减少无意义消耗，把时间投入到能产生复利的事项；中期建议：抓住机会窗口时果断推进关键决策，同时预留缓冲；长期建议：建立稳定的生活与工作节律，让好运可持续落地为成果。',
+    love: '已根据你的反馈对“感情/婚姻”进行即时矫正：你在关系里更在意“行动一致性”，如果对方表达很多但落实很少，你会迅速失去安全感。本阶段建议把关注点放在“是否同频”而非“是否浪漫”。具体做法：明确相处频率与边界，观察对方在关键节点的选择；避免用试探取代沟通。若已有伴侣，建议把核心矛盾拆成两三条可执行的规则（时间/金钱/承诺），关系会更稳定；若单身，更适合在价值观一致的圈子里筛选，而不是高频社交。',
+    career: '已根据你的反馈对“事业/工作方向”进行即时矫正：你更适合“先做强、再做大”的路径，短期不宜频繁换赛道。你真正的增长点来自“专业壁垒 + 影响力”两条线：把一个可复用的方法论做深（流程、模板、工具链），同时用输出（复盘、分享、案例）提高被看见的概率。本阶段建议：明确一个主攻方向，连续三个月集中投入；在节点期（面试/晋升/谈判）准备可量化证据；避免情绪驱动的跳槽，把决策建立在机会成本上。',
+    money: '已根据你的反馈对“财运/投资”进行即时矫正：你更容易在“信息焦虑”下做出追涨杀跌的动作，因此本阶段应把策略从“找机会”转为“控波动”。建议采用三层结构：应急金（稳定）、稳健配置（长期）、小比例试错（可承受）。对大额支出先做“必要性排序”，对投资设定清晰止损与回撤阈值。更重要的是提升主业变现效率（谈薪、接单、提高单位时间产出），让现金流更强，偏财才更稳。',
+    health: '已根据你的反馈对“身心健康”进行即时矫正：你本阶段的关键不是“强度”，而是“恢复”。容易出现睡眠质量不稳、压力累积后突然透支的情况。建议先建立两条底线：固定入睡时间与日间活动量（步行/拉伸）；再通过低门槛习惯减少内耗（晚间屏幕减量、呼吸放松、记录压力源）。饮食上减少高糖高刺激，注意补水与规律进食。状态稳定后，你的效率与情绪都会显著改善，运势波动也会变小。'
+  };
+
   document.getElementById('title').textContent = title;
   document.getElementById('h2').textContent = title;
   document.getElementById('tag').textContent = ({overview:'总览',love:'感情',career:'事业',money:'财运',health:'健康'})[sec] || '详情';
-  document.getElementById('content').innerHTML = `<p>${(TEXT[sec] || TEXT.overview)}</p>`;
+  const contentEl = document.getElementById('content');
+  contentEl.innerHTML = `<p>${(TEXT[sec] || TEXT.overview)}</p>`;
+
+  // ===== feedback interactions =====
+  const toastEl = document.getElementById('toast');
+  const fbBox = document.getElementById('fbBox');
+  const fbInput = document.getElementById('fbInput');
+  const btnAccurate = document.getElementById('btnAccurate');
+  const btnInaccurate = document.getElementById('btnInaccurate');
+  const btnFix = document.getElementById('btnFix');
+
+  function toast(msg){
+    toastEl.textContent = msg;
+    toastEl.classList.add('on');
+    clearTimeout(toastEl._t);
+    toastEl._t = setTimeout(()=>toastEl.classList.remove('on'), 1800);
+  }
+
+  btnAccurate.addEventListener('click', ()=>{
+    fbBox.classList.add('hidden');
+    toast('非常感谢你的反馈！');
+  });
+
+  btnInaccurate.addEventListener('click', ()=>{
+    fbBox.classList.remove('hidden');
+    fbInput.focus();
+  });
+
+  btnFix.addEventListener('click', ()=>{
+    const v = (fbInput.value || '').trim();
+    if(!v){
+      toast('请先填写反馈内容');
+      fbInput.focus();
+      return;
+    }
+    // 演示：根据反馈将内容替换为“矫正版”
+    const newText = FIXED[sec] || FIXED.overview;
+    contentEl.innerHTML = `<p>${newText}</p>`;
+    fbBox.classList.add('hidden');
+    fbInput.value = '';
+    toast('已完成即时矫正');
+  });
 
   document.getElementById('backBtn').addEventListener('click', ()=>{
     if(from){ location.href = decodeURIComponent(from); return; }

@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+  <title>解析详情</title>
+  <link rel="stylesheet" href="./assets/style.css" />
+  <style>
+    .content{font-size:14px;line-height:1.85;color:rgba(234,240,255,.88)}
+    .content p{margin:0 0 12px}
+  </style>
+</head>
+<body>
+  <div class="app">
+
+    <div class="top">
+      <div class="topbar">
+        <div class="left">
+          <div class="back" id="backBtn" aria-label="返回" title="返回">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+              <path d="M15 18l-6-6 6-6" stroke="rgba(234,240,255,.92)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <div class="titlewrap">
+            <h1 class="title" id="title">解析详情</h1>
+            <div class="subtitle" id="sub">查看完整内容</div>
+          </div>
+        </div>
+        <div class="badge">详情</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="section-title">
+        <h2 id="h2">内容</h2>
+        <span class="hint" id="tag">—</span>
+      </div>
+      <div class="content" id="content"></div>
+    </div>
+
+  </div>
+
+<script>
+  const q = new URLSearchParams(location.search);
+  const sec = q.get('sec') || 'overview';
+  const title = q.get('title') || '解析详情';
+  const from = q.get('from');
+
+  const TEXT = {
+    overview: '你的整体走势偏向“先稳后扬”：前期更适合夯实基础、积累资源与经验，中期开始进入能力兑现阶段，容易出现清晰的机会窗口。近期的关键词是“整理结构”，把分散的精力收拢到一两条主线，效率会显著提升。建议你先做减法：明确优先级、降低无效社交与冲动决策；再做加法：建立长期节奏，例如规律作息、持续学习、稳定输出。这样能让运势的上行更顺畅，也更容易把好运转化成具体成果。',
+    love: '感情方面更适合“慢热确认、稳步推进”。当月容易出现沟通节奏不一致的情况：你期待确定性，对方更需要空间与安全感。建议把“需求”讲清楚，而不是用情绪表达；同时在边界上保持一致，例如时间安排、金钱观与未来规划。单身者更容易在熟人圈或工作相关场景遇到合适对象，关键在于主动创造高质量相处时间；有伴者则适合把小矛盾当成升级关系的契机，先共识，再承诺。',
+    career: '事业/工作方向更强调“结构升级”。你当前适合做两件事：第一，把可量化的成果做成作品集（项目复盘、指标提升、客户案例）；第二，选择能放大长板的平台或赛道，让优势持续复利。短期内不要被杂事拖住，尽量把时间押在关键产出上。若考虑跳槽或转岗，建议以“岗位匹配度 + 成长空间 + 资源支持”三项做决策，而非只看薪资。把节奏稳住，机会会以更清晰的方式出现。',
+    money: '财运呈现“正财稳、偏财慎”的结构。适合用预算与计划来提升安全感：先留足应急金，再做长期定投或稳健配置。短期投机和追热点容易放大波动，尤其在情绪起伏时更要避免冲动下单。若有大额支出计划，建议先做价格与时间的双重比较，能省下不必要的损耗。本月更适合通过提升技能、谈加薪、扩大主业收入来改善现金流，让财务变得可控、可预期。',
+    health: '身心状态的关键在“规律修复”。容易出现睡眠不足、久坐带来的疲劳堆积，情绪也更容易被小事点燃。建议把作息和运动当成主任务：每天固定睡眠窗口、每周至少三次轻运动（快走/拉伸/力量入门），并减少高糖高油的刺激性饮食。工作上用番茄钟或分段休息避免过度消耗；心理上多做“写下来”的情绪整理，会明显降低内耗。状态回升后，整体运势也会更稳定。'
+  };
+
+  document.getElementById('title').textContent = title;
+  document.getElementById('h2').textContent = title;
+  document.getElementById('tag').textContent = ({overview:'总览',love:'感情',career:'事业',money:'财运',health:'健康'})[sec] || '详情';
+  document.getElementById('content').innerHTML = `<p>${(TEXT[sec] || TEXT.overview)}</p>`;
+
+  document.getElementById('backBtn').addEventListener('click', ()=>{
+    if(from){ location.href = decodeURIComponent(from); return; }
+    history.length>1 ? history.back() : (location.href='./history.html');
+  });
+</script>
+</body>
+</html>

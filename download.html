@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+  <title>app下载</title>
+  <link rel="stylesheet" href="./assets/style.css" />
+</head>
+<body>
+  <div class="app">
+
+    <div class="top">
+      <div class="topbar">
+        <div class="left">
+          <a class="back" href="./index.html" aria-label="返回" title="返回">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+              <path d="M15 18l-6-6 6-6" stroke="rgba(234,240,255,.92)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </a>
+          <div class="titlewrap">
+            <h1 class="title">App 下载</h1>
+            <div class="subtitle">iOS / Android</div>
+          </div>
+        </div>
+        <div class="badge">Download</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="section-title">
+        <h2>选择下载方式</h2>
+        <span class="hint"></span>
+      </div>
+
+      <div class="authRow" style="grid-template-columns:1fr;">
+        <button class="btnMini btnMiniPrimary" id="iosBtn" type="button">iOS 下载</button>
+        <button class="btnMini" id="androidBtn" type="button">安卓下载</button>
+      </div>
+
+      <div class="note" style="margin-top:14px">
+        <span>📌 点击按钮将提示“开发中”</span>
+        <span>🔒 无需真实下载</span>
+      </div>
+
+      <div style="margin-top:12px">
+        <a class="btn" href="./bazi.html" role="button">返回到测算页面</a>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    function comingSoon(){
+      alert("该功能正在开发中");
+    }
+    document.getElementById('iosBtn').addEventListener('click', comingSoon);
+    document.getElementById('androidBtn').addEventListener('click', comingSoon);
+  </script>
+</body>
+</html>

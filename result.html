@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/>
+  <title>测算结果</title>
+  <link rel="stylesheet" href="./assets/style.css"/>
+  <style>.arrow{opacity:.85}.arrow svg{display:block}</style>
+</head>
+<body>
+<div class="app">
+
+  <div class="top">
+    <div class="topbar">
+      <div class="left">
+        <a class="back" aria-label="返回" title="返回" href="./history.html">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M15 18l-6-6 6-6" stroke="rgba(234,240,255,.92)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </a>
+        <div class="titlewrap">
+          <h1 class="title">测算结果</h1>
+          <div class="subtitle" id="subTitle">生成专属解析</div>
+        </div>
+      </div>
+      <div class="badge" id="methodBadge">结果</div>
+    </div>
+  </div>
+
+  <div class="card" id="profileCard">
+    <div class="section-title"><h2>本次信息</h2><span class="hint">用于生成专属解析</span></div>
+    <div id="profileText" style="font-size:13px;color:rgba(234,240,255,.86);line-height:1.6"></div>
+  </div>
+
+  <div class="card">
+    <div class="section-title"><h2>解析内容</h2><span class="hint">点击查看详情</span></div>
+
+    <a class="tile" id="to_overview" href="#">
+      <div class="tleft"><div class="tname">命运综述</div><div class="tdesc">总览阶段主题与核心建议</div></div>
+      <div class="arrow"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M9 18l6-6-6-6" stroke="rgba(234,240,255,.72)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+    </a>
+
+    <a class="tile" id="to_love" href="#">
+      <div class="tleft"><div class="tname">感情 / 婚姻</div><div class="tdesc">稳定边界 · 慢热确认更稳</div></div>
+      <div class="arrow"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M9 18l6-6-6-6" stroke="rgba(234,240,255,.72)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+    </a>
+
+    <a class="tile" id="to_career" href="#">
+      <div class="tleft"><div class="tname">事业 / 工作方向</div><div class="tdesc">结构升级 · 用成果证据换平台</div></div>
+      <div class="arrow"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M9 18l6-6-6-6" stroke="rgba(234,240,255,.72)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+    </a>
+
+    <a class="tile" id="to_money" href="#">
+      <div class="tleft"><div class="tname">财运 / 投资</div><div class="tdesc">稳健为先 · 正财稳、偏财慎</div></div>
+      <div class="arrow"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M9 18l6-6-6-6" stroke="rgba(234,240,255,.72)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+    </a>
+
+    <a class="tile" id="to_health" href="#">
+      <div class="tleft"><div class="tname">身心健康状况</div><div class="tdesc">规律修复 · 先稳作息再提效率</div></div>
+      <div class="arrow"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M9 18l6-6-6-6" stroke="rgba(234,240,255,.72)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+    </a>
+
+    <a class="tile" id="to_family" href="#">
+      <div class="tleft"><div class="tname">六亲状况</div><div class="tdesc">沟通调和 · 先共识后对错</div></div>
+      <div class="arrow"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M9 18l6-6-6-6" stroke="rgba(234,240,255,.72)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+    </a>
+
+    <a class="tile" id="to_future" href="#">
+      <div class="tleft"><div class="tname">未来走势</div><div class="tdesc">先抑后扬 · 先打底再提速</div></div>
+      <div class="arrow"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M9 18l6-6-6-6" stroke="rgba(234,240,255,.72)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+    </a>
+
+  </div>
+
+  <div class="card" id="kEntry" style="cursor:pointer">
+    <div class="section-title"><h2>人生K线图</h2><span class="hint">点击查看大图</span></div>
+    <div class="smallK"><canvas id="kSmall" width="900" height="280" style="display:block;width:100%;height:auto"></canvas></div>
+    <div class="note"><span>0–100岁 · 0–100分</span><span>进入K线详情</span></div>
+  </div>
+
+  <div class="note"><span>🔒 信息仅用于测算</span><span>⚠ 结果仅供参考</span></div>
+</div>
+
+<script>
+  // 读取 URL 参数
+  const q = new URLSearchParams(location.search);
+  const methodName = q.get('methodName') || '四柱八字';
+  document.getElementById('methodBadge').textContent = methodName;
+
+  // 个人信息展示（兼容不同术数）
+  const name = q.get('name') || q.get('username') || '';
+  const born = `${q.get('year')||'—'}年${q.get('month')||'—'}月${q.get('day')||'—'}日 · ${q.get('hour')||'—'}时`;
+  const place = `${q.get('province')||'—'}${q.get('city')||''}`;
+  const gender = q.get('gender') || '—';
+
+  const extra = [];
+  if(q.get('question')) extra.push(`占问：${q.get('question')}`);
+  if(q.get('topic')) extra.push(`占事：${q.get('topic')}`);
+  if(q.get('houseType')) extra.push(`房屋：${q.get('houseType')} · ${q.get('facing')||''}`);
+
+  document.getElementById('profileText').innerHTML = [
+    `<div style="font-weight:900;color:rgba(234,240,255,.92);margin-bottom:6px">${methodName}</div>`,
+    name ? `<div>姓名：${name}</div>` : '',
+    `<div>出生：${born}</div>`,
+    `<div>地点：${place}</div>`,
+    `<div>性别：${gender}</div>`,
+    extra.length ? `<div style="margin-top:6px;color:rgba(234,240,255,.78)">${extra.join(' · ')}</div>` : ''
+  ].filter(Boolean).join('');
+
+  // 详情页链接（把当前 query 原样带过去）
+  const baseQuery = q.toString();
+  function bind(id, sec, title){
+    const el = document.getElementById(id);
+    if(!el) return;
+    const p = new URLSearchParams(baseQuery);
+    p.set('sec', sec);
+    p.set('title', title);
+    el.href = './section.html?' + p.toString();
+  }
+  bind('to_overview','overview','命运综述');
+  bind('to_love','love','感情 / 婚姻');
+  bind('to_career','career','事业 / 工作方向');
+  bind('to_money','money','财运 / 投资');
+  bind('to_health','health','身心健康状况');
+  bind('to_family','family','六亲状况');
+  bind('to_future','future','未来走势');
+
+  // K线缩略图（保持原有风格）
+  function genOHLC(n){
+    let p=55; const arr=[];
+    for(let i=0;i<n;i++){
+      const drift = Math.sin(i/3.2)*2 + (i>n*0.6? 1.2 : -0.2);
+      const open = p + (Math.random()-0.5)*5;
+      const close = open + (Math.random()-0.45)*7 + drift;
+      const high = Math.max(open, close) + Math.random()*6;
+      const low  = Math.min(open, close) - Math.random()*6;
+      p = close;
+      arr.push({open,high,low,close});
+    }
+    return arr;
+  }
+  const data = genOHLC(20);
+
+  function roundRect(ctx,x,y,w,h,r){
+    r=Math.min(r,w/2,h/2);
+    ctx.beginPath();
+    ctx.moveTo(x+r,y);
+    ctx.arcTo(x+w,y,x+w,y+h,r);
+    ctx.arcTo(x+w,y+h,x,y+h,r);
+    ctx.arcTo(x,y+h,x,y,r);
+    ctx.arcTo(x,y,x+w,y,r);
+    ctx.closePath();
+  }
+
+  function drawSmall(){
+    const c=document.getElementById('kSmall');
+    const ctx=c.getContext('2d');
+    const W=c.width, H=c.height;
+    ctx.clearRect(0,0,W,H);
+    ctx.fillStyle='rgba(0,0,0,.12)'; ctx.fillRect(0,0,W,H);
+
+    const pad=36;
+    const prices = data.flatMap(d=>[d.high,d.low]);
+    const maxP=Math.max(...prices), minP=Math.min(...prices);
+    const yOf=p=> (H-pad) - ((p-minP)/(maxP-minP+1e-9))*(H-pad*2);
+
+    ctx.strokeStyle='rgba(255,255,255,.10)'; ctx.lineWidth=1;
+    ctx.strokeRect(pad,pad,W-pad*2,H-pad*2);
+
+    const candleW=18, gap=10;
+    for(let i=0;i<data.length;i++){
+      const d=data[i];
+      const x=pad + i*(candleW+gap) + gap;
+      const up=d.close>=d.open;
+      const yH=yOf(d.high), yL=yOf(d.low), yO=yOf(d.open), yC=yOf(d.close);
+
+      ctx.strokeStyle= up ? 'rgba(139,92,246,.85)' : 'rgba(234,240,255,.55)';
+      ctx.lineWidth=2;
+      ctx.beginPath(); ctx.moveTo(x+candleW/2,yH); ctx.lineTo(x+candleW/2,yL); ctx.stroke();
+
+      const top=Math.min(yO,yC), h=Math.max(6,Math.abs(yC-yO));
+      ctx.fillStyle= up ? 'rgba(59,130,246,.75)' : 'rgba(234,240,255,.22)';
+      ctx.strokeStyle= up ? 'rgba(139,92,246,.95)' : 'rgba(234,240,255,.45)';
+      ctx.lineWidth=1.5;
+      roundRect(ctx,x,top,candleW,h,6);
+      ctx.fill(); ctx.stroke();
+    }
+
+    ctx.fillStyle='rgba(234,240,255,.62)';
+    ctx.font='20px -apple-system,BlinkMacSystemFont,PingFang SC,Microsoft YaHei,sans-serif';
+    ctx.fillText('趋势预览', pad+10, pad+24);
+  }
+  drawSmall();
+
+  document.getElementById('kEntry').addEventListener('click', ()=>{
+    location.href = './kline.html?' + baseQuery;
+  });
+</script>
+
+<script>
+  // 解析内容点击进入详情页
+  (function(){
+    const q = location.search.replace(/^\?/,'');
+    function go(sec,title){
+      const base = `./section.html?sec=${encodeURIComponent(sec)}&title=${encodeURIComponent(title)}&from=${encodeURIComponent(location.href)}`;
+      location.href = q ? (base + '&' + q) : base;
+    }
+    // 命运综述
+    const overviewCard = document.getElementById('overview')?.closest?.('.card');
+    if(overviewCard){
+      overviewCard.style.cursor='pointer';
+      overviewCard.addEventListener('click', ()=>go('overview','命运综述'));
+    }
+    // 重点模块（四块）
+    const map = {
+      '感情 / 婚姻':['love','感情 / 婚姻'],
+      '事业 / 工作方向':['career','事业 / 工作方向'],
+      '财运 / 投资':['money','财运 / 投资'],
+      '身心健康':['health','身心健康']
+    };
+    document.querySelectorAll('.grid2 .card').forEach(card=>{
+      const h2 = card.querySelector('h2');
+      const t = h2 ? h2.textContent.trim() : '';
+      if(map[t]){
+        card.style.cursor='pointer';
+        card.addEventListener('click', (e)=>{ e.stopPropagation(); go(map[t][0], map[t][1]); });
+      }
+    });
+  })();
+</script>
+
+</body>
+</html>

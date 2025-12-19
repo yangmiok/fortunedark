@@ -1,0 +1,258 @@
+<!doctype html><html lang="zh-CN"><head>
+<meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/>
+<title>Months</title><link rel="stylesheet" href="./assets/style.css"/></head>
+<body><div class="app">
+
+<div class="top">
+  <div class="topbar">
+    <div class="left">
+      
+        <div class="back" id="backBtn" aria-label="返回" title="返回">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+            <path d="M15 18l-6-6 6-6" stroke="rgba(234,240,255,.92)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+      <div class="titlewrap">
+        <h1 class="title">Months</h1>
+        <div class="subtitle">1–12月 · 0–100分（滑过查看当月详情）</div>
+      </div>
+    </div>
+    <div class="badge">Months</div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="section-title"><h2 id="h2Title">月度K线</h2><span class="hint">悬停/触摸查看当月明细</span></div>
+
+  <div class="chartWrap">
+    <div class="chartInner" id="inner" style="min-width:auto;height:340px">
+      <div class="tip" id="tip">
+        <div class="head">
+          <div class="age" id="tipM">1月</div>
+          <div class="score" id="tipScore">收盘：72</div>
+        </div>
+        <div class="kv">
+          <div><span>开局</span><b id="tipOpen">60</b></div>
+          <div><span>收盘</span><b id="tipClose">72</b></div>
+          <div><span>高潮</span><b id="tipHigh">84</b></div>
+          <div><span>低谷</span><b id="tipLow">52</b></div>
+        </div>
+        <p class="desc" id="tipDesc">当月运势总评：稳中有升，适合推进关键事务。</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="barsCard">
+    <div class="barsHead">
+      <div class="leftTitle" id="barsTitle">本月重点领域（1月）</div>
+      <div class="miniHint">四项评分 · 0–100</div>
+    </div>
+    <div class="barRow"><div class="barLabel">感情</div><div class="barTrack"><div class="barFill" id="barLove"></div></div><div class="barNum" id="numLove">0</div></div>
+    <div class="barRow"><div class="barLabel">事业</div><div class="barTrack"><div class="barFill" id="barWork"></div></div><div class="barNum" id="numWork">0</div></div>
+    <div class="barRow"><div class="barLabel">财运</div><div class="barTrack"><div class="barFill" id="barMoney"></div></div><div class="barNum" id="numMoney">0</div></div>
+    <div class="barRow"><div class="barLabel">健康</div><div class="barTrack"><div class="barFill" id="barHealth"></div></div><div class="barNum" id="numHealth">0</div></div>
+    <div class="note"><span>建议：主线推进高分项</span><span>低分项做保底</span></div>
+  </div>
+
+  <div class="note"><span>均线：MA(3)</span><span>滑过K线联动条形</span></div>
+</div>
+</div>
+
+<script>
+  const params = new URLSearchParams(location.search);
+  const age = params.get("age") || "—";
+  const methodName = params.get("methodName") || "四柱八字";
+  document.querySelector(".badge").textContent = methodName;
+  document.getElementById("h2Title").textContent = `月度K线 · ${age}岁`;
+
+  document.getElementById("backBtn")?.addEventListener("click", ()=> {
+    const q = new URLSearchParams(location.search);
+    q.delete("age");
+    location.href = "./kline.html?" + q.toString();
+  });
+
+  function clamp(n,a,b){ return Math.max(a, Math.min(b, n)); }
+  function rand(min,max){ return min + Math.random()*(max-min); }
+
+  function genMonthData(){
+    const out=[]; let prevClose=58;
+    for(let m=1;m<=12;m++){
+      const season =
+        (m<=3) ? 56 + m*2 + Math.sin(m)*3 :
+        (m<=6) ? 64 + (m-3)*3 + Math.sin(m)*2 :
+        (m<=9) ? 70 - (m-6)*2 + Math.sin(m)*2 :
+                 58 + (m-9)*1 + Math.sin(m)*2;
+
+      const open = clamp(prevClose + rand(-6,6), 0, 100);
+      const drift = (season-open)*0.45 + rand(-3,3);
+      const close = clamp(open+drift, 0, 100);
+      const high = clamp(Math.max(open,close) + rand(2,10), 0, 100);
+      const low  = clamp(Math.min(open,close) - rand(2,10), 0, 100);
+      prevClose = close;
+
+      const score = Math.round(close);
+      const mood =
+        score >= 78 ? "势头强，宜推进大事、谈合作、争取资源。" :
+        score >= 62 ? "稳中向好，宜积累成果、优化结构与效率。" :
+        score >= 45 ? "波动偏多，宜保守推进、先稳后快。" :
+                      "压力偏大，宜修复节奏、减少对抗与冒进。";
+
+      const base = score;
+      const love = clamp(Math.round(base + rand(-14,10)), 0, 100);
+      const work = clamp(Math.round(base + rand(-10,14)), 0, 100);
+      const money = clamp(Math.round(base + rand(-16,12)), 0, 100);
+      const health = clamp(Math.round(base + rand(-12,10)), 0, 100);
+
+      out.push({m, open:Math.round(open), close:Math.round(close), high:Math.round(high), low:Math.round(low),
+        summary:`当月运势总评：${mood}`, domains:{love,work,money,health}});
+    }
+    return out;
+  }
+  const DATA = genMonthData();
+
+  function calcMA(period=3){
+    return DATA.map((_,i)=>{
+      let s=0,c=0;
+      for(let j=i-period+1;j<=i;j++){ if(j>=0){ s += DATA[j].close; c++; } }
+      return s/c;
+    });
+  }
+  const MA3 = calcMA(3);
+
+  const inner = document.getElementById("inner");
+  const tip = document.getElementById("tip");
+  const CH = 340;
+  const pad = {l:44,r:18,t:22,b:34};
+  const candleW=18, gap=14, step=candleW+gap;
+  const W = pad.l + pad.r + step*(DATA.length-1) + candleW + 10;
+
+  function yOf(score){
+    const usable = CH - pad.t - pad.b;
+    return (CH - pad.b) - (score/100)*usable;
+  }
+  function xOf(i){ return pad.l + i*step; }
+
+  function svgEl(tag, attrs={}){
+    const el = document.createElementNS("http://www.w3.org/2000/svg", tag);
+    for(const k in attrs) el.setAttribute(k, attrs[k]);
+    return el;
+  }
+
+  function build(){
+    const svg = svgEl("svg",{width:"100%", height:CH, viewBox:`0 0 ${W} ${CH}`});
+    svg.appendChild(svgEl("rect",{x:0,y:0,width:W,height:CH,fill:"rgba(0,0,0,.12)"}));
+
+    [0,25,50,75,100].forEach(v=>{
+      const y=yOf(v);
+      svg.appendChild(svgEl("line",{x1:pad.l,y1:y,x2:W-pad.r,y2:y,stroke:"rgba(255,255,255,.08)","stroke-width":1}));
+      const tx=svgEl("text",{x:pad.l-10,y:y+4,"text-anchor":"end",fill:"rgba(234,240,255,.55)","font-size":"12"});
+      tx.textContent=v; svg.appendChild(tx);
+    });
+
+    for(let i=0;i<DATA.length;i++){
+      const x=xOf(i)+candleW/2;
+      svg.appendChild(svgEl("line",{x1:x,y1:CH-pad.b,x2:x,y2:CH-pad.b+6,stroke:"rgba(255,255,255,.08)","stroke-width":1}));
+      const tx=svgEl("text",{x:x,y:CH-10,"text-anchor":"middle",fill:"rgba(234,240,255,.55)","font-size":"12"});
+      tx.textContent=(i+1); svg.appendChild(tx);
+    }
+
+    svg.appendChild(svgEl("rect",{x:pad.l,y:pad.t,width:W-pad.l-pad.r,height:CH-pad.t-pad.b,fill:"transparent",stroke:"rgba(255,255,255,.10)","stroke-width":1}));
+
+    let d="";
+    for(let i=0;i<DATA.length;i++){
+      const x=xOf(i)+candleW/2;
+      const y=yOf(MA3[i]);
+      d += (i===0?`M ${x} ${y}`:` L ${x} ${y}`);
+    }
+    svg.appendChild(svgEl("path",{d,fill:"none",stroke:"rgba(34,211,238,.45)","stroke-width":"2.2"}));
+
+    DATA.forEach((k,i)=>{
+      const x=xOf(i);
+      const up=k.close>=k.open;
+      const yH=yOf(k.high), yL=yOf(k.low), yO=yOf(k.open), yC=yOf(k.close);
+
+      svg.appendChild(svgEl("line",{x1:x+candleW/2,y1:yH,x2:x+candleW/2,y2:yL,stroke:up?"rgba(139,92,246,.85)":"rgba(234,240,255,.45)","stroke-width":"2"}));
+
+      const top=Math.min(yO,yC);
+      const h=Math.max(6,Math.abs(yC-yO));
+      svg.appendChild(svgEl("rect",{x,y:top,width:candleW,height:h,rx:4,ry:4,
+        fill:up?"rgba(59,130,246,.70)":"rgba(234,240,255,.18)",
+        stroke:up?"rgba(139,92,246,.95)":"rgba(234,240,255,.35)",
+        "stroke-width":"1.5","data-index":i,cursor:"pointer"}));
+    });
+
+    const wm=svgEl("text",{x:pad.l+10,y:pad.t+22,fill:"rgba(234,240,255,.55)","font-size":"14"});
+    wm.textContent="月度运势K线（1–12月）";
+    svg.appendChild(wm);
+
+    return svg;
+  }
+
+  const svg = build();
+  inner.insertBefore(svg, tip);
+
+  // bars
+  const barsTitle=document.getElementById("barsTitle");
+  const barLove=document.getElementById("barLove");
+  const barWork=document.getElementById("barWork");
+  const barMoney=document.getElementById("barMoney");
+  const barHealth=document.getElementById("barHealth");
+  const numLove=document.getElementById("numLove");
+  const numWork=document.getElementById("numWork");
+  const numMoney=document.getElementById("numMoney");
+  const numHealth=document.getElementById("numHealth");
+
+  function setBars(i){
+    const d=DATA[i].domains;
+    barsTitle.textContent = `本月重点领域（${DATA[i].m}月）`;
+    barLove.style.width=d.love+"%"; numLove.textContent=d.love;
+    barWork.style.width=d.work+"%"; numWork.textContent=d.work;
+    barMoney.style.width=d.money+"%"; numMoney.textContent=d.money;
+    barHealth.style.width=d.health+"%"; numHealth.textContent=d.health;
+  }
+  setBars(0);
+
+  // tooltip
+  const tipM=document.getElementById("tipM");
+  const tipScore=document.getElementById("tipScore");
+  const tipOpen=document.getElementById("tipOpen");
+  const tipClose=document.getElementById("tipClose");
+  const tipHigh=document.getElementById("tipHigh");
+  const tipLow=document.getElementById("tipLow");
+  const tipDesc=document.getElementById("tipDesc");
+
+  function showTip(i,cx,cy){
+    const k=DATA[i];
+    tipM.textContent = `${k.m}月`;
+    tipScore.textContent = `收盘：${k.close}`;
+    tipOpen.textContent = k.open;
+    tipClose.textContent = k.close;
+    tipHigh.textContent = k.high;
+    tipLow.textContent = k.low;
+    tipDesc.textContent = k.summary;
+    setBars(i);
+
+    const rect=inner.getBoundingClientRect();
+    const x=cx-rect.left, y=cy-rect.top;
+    tip.style.display="block";
+    const tw=270, th=160;
+    let left=x+14, top=y-th-14;
+    const maxL=rect.width-tw-10;
+    if(left>maxL) left=x-tw-14;
+    if(top<10) top=y+14;
+    tip.style.left=left+"px"; tip.style.top=top+"px";
+  }
+  function hideTip(){ tip.style.display="none"; }
+
+  svg.addEventListener("pointermove",(e)=>{
+    const i=e.target?.getAttribute?.("data-index");
+    if(i!==null && i!==undefined) showTip(Number(i), e.clientX, e.clientY);
+    else hideTip();
+  });
+  svg.addEventListener("pointerleave", hideTip);
+  svg.addEventListener("pointerdown",(e)=>{
+    const i=e.target?.getAttribute?.("data-index");
+    if(i!==null && i!==undefined) showTip(Number(i), e.clientX, e.clientY);
+  });
+</script>
+</body></html>
